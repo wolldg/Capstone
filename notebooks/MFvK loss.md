@@ -51,3 +51,14 @@
 |rho,  ρ   | ρ = r/a | A proportion of the radius, where rho = 0 the apex is.|
 | Θ (or T through Θ(T)) | Θ = κ_T a²/t = 1.5 θ(T) a²/t² | Dimensionless thermal load: the free thermal curvature in units of t/a². Temperature enters the equations only through Θ, in the free-edge moment condition | Scaling checked against CalculiX runs at two thicknesses and diameters |
 | Φ(ρ)         | Φ = φ/(Et³);  N_r a²/(Et³) = Φ′/ρ,  N_θ a²/(Et³) = Φ″  (′ = d/dρ) | Dimensionless Airy stress function, the PINN output. Free edge (zero radial force) becomes Φ′(1) = 0 | Scaled stress components as in the Airy reference above |
+
+## Reference solver for the PINN equations (`marguerre_solver.py`)
+
+An ordinary boundary-value solver for the dimensionless axisymmetric shallow-shell (Marguerre / Foppl-von Karman) equations, so that the equations can be checked
+against CalculiX before any network is trained. Inputs are only mu = h/t, nu = 0.3 and the thermal load Theta = 1.5 (theta(T) - theta(T0)) a^2/t^2, with theta(T)
+taken from the same expansion table as the CalculiX models. Nothing is fitted to the CalculiX results. Theta is treated as the unknown and the apex height is
+prescribed, so the whole equilibrium curve, including the unstable middle branch, and both folds (snap-through on heating, snap-back on cooling) come out directly.
+
+    python marguerre_solver.py --selftest                      # flat-plate limit, residuals of the original equations, fold check (2 s)
+    python marguerre_solver.py --heights 0.40 0.45 0.50 0.55 0.60 0.65 --out marguerre_out
+    python compare_marguerre_ccx.py "C:\path\to\dome_runs" --heights 0.45 0.50 0.55 0.60 --out compare_out    # folder with dome_hX.XXX.inp/.frd/_cycle.csv (the .frd files are ~220 MB each)
