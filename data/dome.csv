@@ -1,0 +1,83 @@
+family,param,start_rise_mm,flat_on_heating_C,flat_on_cooling_C,max_step_over_median,snap_events
+stress-free cup,h 0.205 mm,-0.202,110,110,3.2,none
+stress-free cup,h 0.216 mm,-0.214,114,114,3.2,none
+stress-free cup,h 0.228 mm,-0.226,119,119,3.3,none
+stress-free cup,h 0.239 mm,-0.237,125,125,3.3,none
+stress-free cup,h 0.251 mm,-0.249,130,130,3.5,none
+stress-free cup,h 0.263 mm,-0.261,135,135,3.6,none
+stress-free cup,h 0.275 mm,-0.273,140,140,3.8,none
+stress-free cup,h 0.323 mm,-0.321,161,161,5.1,none
+stress-free cup,h 0.335 mm,-0.333,166,166,5.7,none
+stress-free cup,h 0.347 mm,-0.346,172,172,6.4,none
+stress-free cup,h 0.359 mm,-0.358,177,177,7.5,none
+stress-free cup,h 0.371 mm,-0.37,182,182,9.0,none
+stress-free cup,h 0.383 mm,-0.382,188,188,11.0,none
+stress-free cup,h 0.444 mm,-0.443,215,214,103.9,heating 214.6 C; cooling 213.6 C
+stress-free cup,h 0.456 mm,-0.456,222,217,96.4,heating 222.4 C; cooling 217.2 C
+stress-free cup,h 0.468 mm,-0.468,230,220,245.5,heating 230.1 C; cooling 220.2 C
+stress-free cup,h 0.480 mm,-0.48,238,223,205.4,heating 238.5 C; cooling 222.7 C
+stress-free cup,h 0.492 mm,-0.492,247,224,147.0,heating 247.4 C; cooling 224.5 C
+stress-free cup,h 0.504 mm,-0.505,257,226,279.2,heating 256.6 C; cooling 226.0 C
+stress-free cup,h 0.444 mm,-0.443,215,214,103.9,heating 214.6 C; cooling 213.6 C
+stress-free cup,h 0.456 mm,-0.456,222,217,96.4,heating 222.4 C; cooling 217.2 C
+stress-free cup,h 0.468 mm,-0.468,230,220,245.5,heating 230.1 C; cooling 220.2 C
+stress-free cup,h 0.480 mm,-0.48,238,223,205.4,heating 238.5 C; cooling 222.7 C
+stress-free cup,h 0.492 mm,-0.492,247,224,147.0,heating 247.4 C; cooling 224.5 C
+stress-free cup,h 0.504 mm,-0.505,257,226,279.2,heating 256.6 C; cooling 226.0 C
+stress-free cup,h 0.517 mm,-0.517,267,227,193.5,heating 266.6 C; cooling 227.0 C
+stress-free cup,h 0.529 mm,-0.529,277,227,407.3,heating 276.5 C; cooling 227.6 C
+stress-free cup,h 0.541 mm,-0.542,288,228,406.0,heating 287.6 C; cooling 227.9 C
+stress-free cup,h 0.554 mm,-0.555,299,227,255.3,heating 299.1 C; cooling 227.3 C
+stress-free cup,h 0.567 mm,-0.568,311,226,308.5,heating 311.3 C; cooling 226.5 C
+stress-free cup,h 0.580 mm,-0.58,324,225,675.9,heating 323.7 C; cooling 225.2 C
+stress-free cup,h 0.593 mm,-0.594,337,224,411.1,heating 336.9 C; cooling 223.6 C
+stress-free cup,h 0.605 mm,-0.607,350,221,561.9,heating 350.4 C; cooling 221.5 C
+stress-free cup,h 0.618 mm,-0.62,364,219,440.4,heating 364.3 C; cooling 219.0 C
+stress-free cup,h 0.631 mm,-0.633,-,-,7.8,none
+stress-free cup,h 0.567 mm,-0.568,311,226,308.5,heating 311.3 C; cooling 226.5 C
+stress-free cup,h 0.580 mm,-0.58,324,225,675.9,heating 323.7 C; cooling 225.2 C
+stress-free cup,h 0.593 mm,-0.594,337,224,411.1,heating 336.9 C; cooling 223.6 C
+stress-free cup,h 0.605 mm,-0.607,350,221,561.9,heating 350.4 C; cooling 221.5 C
+stress-free cup,h 0.618 mm,-0.62,364,219,440.4,heating 364.3 C; cooling 219.0 C
+stress-free cup,h 0.631 mm,-0.633,-,-,7.8,none
+stress-free cup,h 0.644 mm,-0.646,-,-,4.9,none
+stress-free cup,h 0.657 mm,-0.659,-,-,3.9,none
+stress-free cup,h 0.670 mm,-0.672,-,-,3.3,none
+stress-free cup,h 0.683 mm,-0.684,-,-,2.9,none
+stress-free cup,h 0.695 mm,-0.697,-,-,2.7,none
+stress-free cup,h 0.708 mm,-0.71,-,-,2.5,none
+stress-free cup,h 0.720 mm,-0.723,-,-,2.4,none
+stress-free cup,h 0.733 mm,-0.735,-,-,2.2,none
+stress-free cup,h 0.746 mm,-0.748,-,-,2.1,none
+stress-free cup,h 0.758 mm,-0.761,-,-,2.0,none
+stress-free cup,h 0.771 mm,-0.774,-,-,2.0,none
+stress-free cup,h 0.783 mm,-0.786,-,-,1.9,none
+stress-free cup,h 0.796 mm,-0.799,-,-,1.9,none
+stress-free cup,h 0.808 mm,-0.811,-,-,1.8,none
+stress-free cup,h 0.820 mm,-0.823,-,-,1.8,none
+stress-free cup,h 0.832 mm,-0.836,-,-,1.8,none
+stress-free cup,h 0.845 mm,-0.848,-,-,1.7,none
+stress-free cup,h 0.857 mm,-0.861,-,-,1.7,none
+stress-free cup,h 0.869 mm,-0.873,-,-,1.7,none
+stress-free cup,h 0.882 mm,-0.885,-,-,1.7,none
+stress-free cup,h 0.894 mm,-0.898,-,-,1.7,none
+stress-free cup,h 0.906 mm,-0.91,-,-,1.6,none
+stress-free cup,h 0.918 mm,-0.923,-,-,1.6,none
+stress-free cup,h 0.930 mm,-0.935,-,-,1.6,none
+stress-free cup,h 0.942 mm,-0.947,-,-,1.6,none
+stress-free cup,h 0.954 mm,-0.959,-,-,1.6,none
+stress-free cup,h 0.966 mm,-0.971,-,-,1.6,none
+stress-free cup,h 0.978 mm,-0.982,-,-,1.6,none
+stress-free cup,h 0.989 mm,-0.994,-,-,1.6,none
+stress-free cup,h 1.001 mm,-1.006,-,-,1.6,none
+stress-free cup,h 1.013 mm,-1.018,-,-,1.6,none
+stress-free cup,h 1.025 mm,-1.03,-,-,1.5,none
+stress-free cup,h 1.036 mm,-1.042,-,-,1.5,none
+stress-free cup,h 1.048 mm,-1.054,-,-,1.5,none
+stress-free cup,h 1.060 mm,-1.066,-,-,1.5,none
+stress-free cup,h 1.072 mm,-1.078,-,-,1.5,none
+stress-free cup,h 1.083 mm,-1.09,-,-,1.5,none
+stress-free cup,h 1.095 mm,-1.101,-,-,1.5,none
+stress-free cup,h 1.106 mm,-1.113,-,-,1.5,none
+stress-free cup,h 1.118 mm,-1.124,-,-,1.5,none
+stress-free cup,h 1.129 mm,-1.136,-,-,1.5,none
