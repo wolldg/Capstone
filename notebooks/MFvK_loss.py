@@ -55,7 +55,9 @@ class ShellPINN(nn.Module):
     * learn_theta=True makes Theta a trainable scalar (see displacement-controlled tracing in pinn_loss).
     """
 
-    def __init__(self, W0_fn, width=64, depth=4, w_scale=1.0, phi_scale=1.0, learn_theta=False):
+    def __init__(self, W0_fn,
+                 width=64, depth=4,
+                 w_scale=1.0, phi_scale=1.0, learn_theta=False):
         super().__init__()
         layers, n_in = [], 1
         for _ in range(depth):
@@ -72,8 +74,8 @@ class ShellPINN(nn.Module):
 
     def forward(self, rho):
         # Gauge: the equations only involve derivatives, so W -> W + c and Phi -> Phi + c are null modes.
-        # Subtracting the network's value at the edge pins W(1) = W0(1) and Phi(1) = 0, which makes
-        # W(0) - W(1) (the dome rise) well defined. The offset is constant in rho, so derivatives are unchanged.
+        # Subtracting the network's value at the edge pins W(1) = W0(1) and Phi(1) = 0, which defines
+        # W(0) - W(1) (the dome rise). The offset is constant in rho, so derivatives are unchanged.
         out = self.net(rho ** 2) - self.net(rho.new_ones(1, 1))
         return self.W0_fn(rho) + self.w_scale * out[:, :1], self.phi_scale * out[:, 1:]
 
@@ -81,7 +83,13 @@ class ShellPINN(nn.Module):
 # ----------------------------------------------------------------------------------------------
 # The loss
 # ----------------------------------------------------------------------------------------------
-def pinn_loss(model, rho_c, nu, theta=None, lam=None, w_center=None, W0_fn=None):
+def pinn_loss(model,
+              rho_c,
+              nu,
+              theta=None,
+              lam=None,
+              w_center=None,
+              W0_fn=None):
     """
     rho_c    : (N,1) collocation points in (0, 1]  (keep them away from exactly 0: the operators divide by rho)
     nu       : Poisson's ratio

@@ -8,10 +8,15 @@ df1_path = BASE_DIR / 'data' / 'thermal_cycle_summary1.csv'
 
 df = pd.read_csv(df1_path)
 
-def coalese_data (folder):
+def coalese_data (folder) -> pd.DataFrame:
+    '''
+    :param folder:
+    :return:
+    '''
     list_of_df = [pd.read_csv(df) for df in find_csv(folder)]
     df = pd.concat(list_of_df)
     return df
+
 
 domed_data = coalese_data(r"\\MDPC\D_drive\CapstoneData\CuppedCones\dome_results")
 domed_data.to_csv(BASE_DIR / 'data' / 'dome.csv', index=False)
