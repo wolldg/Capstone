@@ -47,3 +47,4 @@ class ShellPINN(nn.Module):
         # W(0) - W(1) (the dome rise). The offset is constant in rho, so derivatives are unchanged.
         out = self.net(rho ** 2) - self.net(rho.new_ones(1, 1))
         return self.W0_fn(rho) + self.w_scale * out[:, :1], self.phi_scale * out[:, 1:]
+
