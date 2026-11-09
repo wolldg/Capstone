@@ -19,7 +19,7 @@ def coalese_data (folder) -> pd.DataFrame:
 
 
 domed_data = coalese_data(r"\\MDPC\D_drive\CapstoneData\CuppedCones\dome_results")
-domed_data.to_csv(BASE_DIR / 'data' / 'dome.csv', index=False)
+# domed_data.to_csv(BASE_DIR / 'data' / 'dome.csv', index=False)
 # sweep_summary = pd.concat([], ignore_index=True)
 #print(sweep_summary)
 

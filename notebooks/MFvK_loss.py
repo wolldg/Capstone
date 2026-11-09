@@ -44,7 +44,8 @@ def MFvK_loss(model,
               theta=None,
               lam=None,
               w_center=None,
-              W0_fn=None):
+              W0_fn=None,
+              theta_res=0.0):
     """
     rho_c    : (N,1) collocation points in (0, 1]  (keep them away from exactly 0: the operators divide by rho)
     nu       : Poisson's ratio
@@ -52,13 +53,18 @@ def MFvK_loss(model,
     w_center : if given, adds a penalty (W(0) - w_center)^2. With learn_theta=True this prescribes the
                center deflection and solves for Theta, which lets you trace through the fold (snap point).
     W0_fn    : callable rho -> W0(rho) written with torch ops; defaults to model.W0_fn
+    theta_res : fixed residual-curvature offset (a calibration constant, NOT trained). The edge moment sees
+                Theta_total = theta + theta_res. It stands in for the part of the forming residual stress that
+                acts like a uniform built-in curvature, i.e. a shift in the temperature at which W0 is stress-free.
+                Fit it against measured snap temperatures with the helpers below, not by gradient descent: the
+                PDE loss alone carries no information about its value.
     Returns (total_loss, dict_of_terms).
     """
     W0_fn = W0_fn or model.W0_fn
     lam = {"pde": 1.0, "edge": 100.0, "axis": 100.0, "center": 100.0, **(lam or {})}
     if theta is None:
         theta = model.theta
-    theta = THETA_SIGN * theta
+    theta = THETA_SIGN * (theta + theta_res) # optional to offset curve
 
     # ---- interior PDE residuals -------------------------------------------------------------
     rho = rho_c.clone().requires_grad_(True)

@@ -10,8 +10,8 @@
 |h         |        | An interface apex height. | variable|
 |w(r)      |        | An interface height at r. |
 |mu, μ        | μ = h/t | Dome height proporion relative to thickness. Measured from the plane of the alloy interface at the rim, to the alloy interface at the apex.|
-|W         | W = w(r)/t |  Relative inteface height at a radian distance.|
-|W0         | W0 ≈ μ(1 − ρ²) | Initial relative inteface height at a radian distance.| W − W0 is the change of shape the disk bends against|
+|W         | W = w(r)/t | Relative inteface height at a radian distance.|
+|W0         | W0 ≈ μ(1 − ρ²) | Dimensionless | W − W0 is the change of shape the disk bends against|
 |v         | constant | Poisson's ratio, assumed from literature | 0.3|
 |E         | constant | Young's modulus (stress / strain) from material datasheet.| 172GPa|
 |D         | D = Et³/(12(1−ν²)) | Bending stiffness | 0.189 N·m or 189 N·mm|
@@ -24,6 +24,7 @@
 | θ(T)     |             |Differential thermal strain between alloys relative to 25C|
 | F        | F = tΔκ/ΔT  |Specific curvature (flexivity) from material datasheet.     | 27.0×10⁻⁶ /°C|
 | k_T      | κ_T = FΔT/t |Free curvature of a flat strip | 1.5θ/t for equal layers|
+| c     | F · (a/h)² |27e-6 × (6.35/0.2286)² ≈ 0.0208 per °C 1.5θ/t for equal layers| 
 
 ## PINN expressions and functions
 | Object name, Symbol    | Formula | Meaning | Reference |
@@ -38,6 +39,13 @@
 | Θ (Theta) | Θ = κ_T a²/t = 1.5 θ(T) a²/t² | Dimensionless thermal load: the free thermal curvature in units of t/a². Temperature enters the equations only through Θ, in the free-edge moment condition | Scaling checked against CalculiX runs at two thicknesses and diameters |
 
 # Used in MFvK loss function
+
+## Equations
+| Description | Equation |
+|---       |---      |
+| Transverse force balance| 1/(12(1-nu^2)) * lap2(W - W0) = \[Phi, W]|
+| Compatability condition| lap2(Phi) = -1/2 * (\[W, W] - \[W0, W0])|
+
 ## Unknowns
 | Object | Description |
 |---       |---      |
@@ -51,11 +59,6 @@
 | theta| thermal loading parameter|
 | nu| Poisson's ratio|
 
-## Equations
-| Object | Formula |
-|---       |---      |
-| | 1/(12(1-nu^2)) * lap2(W - W0) = \[Phi, W]|
-| | lap2(Phi) = -1/2 * (\[W, W] - \[W0, W0])|
 
 ## Axisymmetric Operators
 | Object | Formula | 
@@ -70,7 +73,7 @@
 | Center, rho = 0| W' = 0, Phi' = 0| | 
 | Edge,   rho = 1| Phi' = 0| no radial force| 
 | Edge,   rho = 1 | (W-W0)'' + nu (W-W0)'/rho = (1+nu) Theta| edge moment (movement along the rim due to movement along the cap)|
-| Edge,   rho = 1| d/drho lap(W - W0) = 0| effective shear, because the N_r*W' term vanishes since Phi'(1)=0| 
+| Edge,   rho = 1| d/drho lap(W - W0) = 0| effective shear, the N_r*W' term vanishes since Phi'(1)=0| 
 
 ## PINN inputs
 | Variable | Formula | Meaning | Simulation Information |
