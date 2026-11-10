@@ -1,12 +1,19 @@
 import pandas as pd
-from pathlib import Path
-from find_data import find_csv
+import numpy as np
+import pathlib
 pd.set_option('display.max_columns', None)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-df1_path = BASE_DIR / 'data' / 'thermal_cycle_summary1.csv'
+repo_directory = pathlib.Path(__file__).resolve().parent.parent
+#df1_path = repo_directory / 'data' / 'thermal_cycle_summary1.csv'
 
-df = pd.read_csv(df1_path)
+#df = pd.read_csv(df1_path)
+
+
+def find_csv(folder):
+    csv_files = list(pathlib.Path(folder).glob("*.csv"))
+
+    return csv_files
+
 
 def coalese_data (folder) -> pd.DataFrame:
     '''
@@ -17,10 +24,35 @@ def coalese_data (folder) -> pd.DataFrame:
     df = pd.concat(list_of_df)
     return df
 
+df = pd.read_csv(repo_directory/"data"/"dome.csv")
+df.columns = ['family', 'param', 'start_rise',
+              'flat_on_heating', 'flat_on_cooling',
+              'max_step_over_median', 'snap_events']
 
-domed_data = coalese_data(r"\\MDPC\D_drive\CapstoneData\CuppedCones\dome_results")
-# domed_data.to_csv(BASE_DIR / 'data' / 'dome.csv', index=False)
-# sweep_summary = pd.concat([], ignore_index=True)
-#print(sweep_summary)
+df = df.drop(columns = ['family', 'param', 'max_step_over_median'])
+df['start_rise'] = np.abs(df['start_rise'])
 
-#sweep_summary.to_csv(BASE_DIR / 'data' /'sweep_summary.csv', index=False)'''
+
+def find_floats (strings:list) -> list:
+    temperatures = []
+    for string in strings:
+        try:
+            temperatures.append(float(string))
+        except ValueError:
+            pass
+    return temperatures
+
+
+def split_FEA_snap_events(item):
+    if item == 'none':
+        return None, None
+    else:
+        events = item.split(';')
+        event_list0 = find_floats(events[0].split())
+        event_list1 = find_floats(events[1].split())
+        return event_list0[0], event_list1[0]
+
+
+df['snap_events'] = df['snap_events'].apply(split_FEA_snap_events)
+print(df.head())
+

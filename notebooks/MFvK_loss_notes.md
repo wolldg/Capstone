@@ -107,15 +107,3 @@ W = Θ(ρ² − 1)/2, so W(0) = −Θ/2. If W is measured the other way, flip `T
 Collocation points must stay away from ρ = 0 because the operators divide by ρ (the notebook starts at ρ = 0.001).
 `theta_res` is a fixed calibration offset added to Θ in the edge-moment condition (Θ_total = Θ + `theta_res`). It stands for
 the part of the forming residual stress that acts like a uniform built-in curvature, and is fitted to measured snap temperatures, not trained.
-
-## Reference solver for the PINN equations (`marguerre_solver.py`)
-
-An ordinary boundary-value solver for the same dimensionless equations, so that they can be checked against CalculiX before any
-network is trained. Inputs are only μ = h/t, ν = 0.3 and Θ = 1.5 (θ(T) − θ(T0)) a²/t², with θ(T) taken from the same expansion
-table as the CalculiX models. Nothing is fitted to the CalculiX results. Θ is treated as the unknown and the apex height is
-prescribed, so the whole equilibrium curve, including the unstable middle branch, and both folds (snap-through on heating,
-snap-back on cooling) come out directly.
-
-    python marguerre_solver.py --selftest                      # flat-plate limit, residuals of the original equations, fold check (2 s)
-    python marguerre_solver.py --heights 0.40 0.45 0.50 0.55 0.60 0.65 --out marguerre_out
-    python compare_marguerre_ccx.py "C:\path\to\dome_runs" --heights 0.45 0.50 0.55 0.60 --out compare_out    # folder with dome_hX.XXX.inp/.frd/_cycle.csv (the .frd files are ~220 MB each)

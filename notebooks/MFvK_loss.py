@@ -1,19 +1,22 @@
 """
-See the MFvK loss.md file
+Fast version of MFvK_loss for ShellPINN: same loss, same arguments, same returned terms.
 
-The sign of the Theta term depends on which way W is measured: flip THETA_SIGN if needed.
+In a previous version MFvK_loss got the 4th derivatives by calling autograd repeatedly (and recomputes W', W'', Phi', Phi'' for every
+bracket), which builds a very deep graph.  Here the value and the first four rho-derivatives of the network output are
+carried forward through the layers together (chain rule written out for Linear and Tanh layers), so one forward pass
+gives everything the residuals need and backward() only goes through that single pass.
+
+Requires model.net to be an nn.Sequential of nn.Linear and nn.Tanh fed with rho**2, and W = W0 + w_scale * out[:, 0],
+Phi = phi_scale * out[:, 1] (i.e. ShellPINN in networks.py).  model.W0_fn may be any torch expression of rho.
 """
 import torch
 import torch.nn as nn
 
-torch.set_default_dtype(torch.float64)  # 4th-order autograd is much better behaved in double precision
-
+torch.set_default_dtype(torch.float64)
+# The sign of the Theta term depends on which way W is measured: flip THETA_SIGN if needed.
 THETA_SIGN = +1.0
 
 
-# ----------------------------------------------------------------------------------------------
-# Differential operators via autograd
-# ----------------------------------------------------------------------------------------------
 def d(f, x):
     """df/dx, keeping the graph so the result can be differentiated again.
     Returns zeros if f does not depend on x (e.g. the 2nd derivative of a quadratic W0)."""
@@ -23,79 +26,85 @@ def d(f, x):
     return torch.zeros_like(x) if g is None else g
 
 
-def lap(f, rho):
-    f1 = d(f, rho)
-    return d(f1, rho) + f1 / rho
+def net_derivatives(net, rho):
+    """Network output and its first four derivatives with respect to rho, for a network fed with s = rho**2.
 
-
-def bilap(f, rho):
-    return lap(lap(f, rho), rho)
-
-
-def bracket(a, b, rho):
-    a1, b1 = d(a, rho), d(b, rho)
-    a2, b2 = d(a1, rho), d(b1, rho)
-    return (a2 * b1 + a1 * b2) / rho
-
-
-def MFvK_loss(model,
-              rho_c,
-              nu,
-              theta=None,
-              lam=None,
-              w_center=None,
-              W0_fn=None,
-              theta_res=0.0):
+    Returns:
+        [y, y1, y2, y3, y4], each of shape (N, n_outputs).
     """
-    rho_c    : (N,1) collocation points in (0, 1]  (keep them away from exactly 0: the operators divide by rho)
-    nu       : Poisson's ratio
-    theta    : float / tensor. If None, uses model.theta (trainable).
-    w_center : if given, adds a penalty (W(0) - w_center)^2. With learn_theta=True this prescribes the
-               center deflection and solves for Theta, which lets you trace through the fold (snap point).
-    W0_fn    : callable rho -> W0(rho) written with torch ops; defaults to model.W0_fn
-    theta_res : fixed residual-curvature offset (a calibration constant, NOT trained). The edge moment sees
-                Theta_total = theta + theta_res. It stands in for the part of the forming residual stress that
-                acts like a uniform built-in curvature, i.e. a shift in the temperature at which W0 is stress-free.
-                Fit it against measured snap temperatures with the helpers below, not by gradient descent: the
-                PDE loss alone carries no information about its value.
-    Returns (total_loss, dict_of_terms).
+    z = [rho ** 2, 2.0 * rho, 2.0 * torch.ones_like(rho), torch.zeros_like(rho), torch.zeros_like(rho)]
+    for layer in net:
+        if isinstance(layer, nn.Linear):
+            z = [layer(z[0])] + [zi @ layer.weight.T for zi in z[1:]]
+        elif isinstance(layer, nn.Tanh):
+            z0, z1, z2, z3, z4 = z
+            f = torch.tanh(z0)
+            f1 = 1.0 - f * f                              # derivatives of tanh with respect to its argument
+            f2 = -2.0 * f * f1
+            f3 = -2.0 * (f1 * f1 + f * f2)
+            f4 = -2.0 * (3.0 * f1 * f2 + f * f3)
+            z = [f,                                       # chain rule (Faa di Bruno) up to order 4
+                 f1 * z1,
+                 f2 * z1 ** 2 + f1 * z2,
+                 f3 * z1 ** 3 + 3.0 * f2 * z1 * z2 + f1 * z3,
+                 f4 * z1 ** 4 + 6.0 * f3 * z1 ** 2 * z2 + f2 * (3.0 * z2 ** 2 + 4.0 * z1 * z3) + f1 * z4]
+        else:
+            raise TypeError("net_derivatives supports nn.Linear and nn.Tanh layers only, got %s" % type(layer).__name__)
+    return z
+
+
+def W0_derivatives(W0_fn, rho, order):
+    """W0 and its rho-derivatives up to `order` by autograd (W0 has no trainable parameters, so this is cheap).
+    The result is detached: it is a constant of the loss."""
+    r = rho.detach().clone().requires_grad_(True)
+    out = [W0_fn(r) + 0.0 * r]
+    for _ in range(order):
+        out.append(d(out[-1], r))
+    return [o.detach() for o in out]
+
+
+def MFvK_loss_fast(model, rho_c, nu, theta=None, lam=None, w_center=None, W0_fn=None, theta_res=0.0):
+    """Drop-in replacement of MFvK_loss.MFvK_loss (see there for the arguments).  Returns (total_loss, dict_of_terms).
+
+    The stress-free shape is always model.W0_fn (the model adds it to its output); passing a different W0_fn is refused.
     """
-    W0_fn = W0_fn or model.W0_fn
+    if W0_fn is not None and W0_fn is not model.W0_fn:
+        raise ValueError("MFvK_loss_fast uses model.W0_fn; build the model with the W0 you want")
+    W0_fn = model.W0_fn
     lam = {"pde": 1.0, "edge": 100.0, "axis": 100.0, "center": 100.0, **(lam or {})}
     if theta is None:
         theta = model.theta
-    theta = THETA_SIGN * (theta + theta_res) # optional to offset curve
+    theta = THETA_SIGN * (theta + theta_res)
+    ws, ps = model.w_scale, model.phi_scale
+    bilap = lambda f, r: f[4] + 2.0 * f[3] / r - f[2] / r ** 2 + f[1] / r ** 3
 
     # ---- interior PDE residuals -------------------------------------------------------------
-    rho = rho_c.clone().requires_grad_(True)
-    W, Phi = model(rho)
-    W0 = W0_fn(rho)
-    r1 = bilap(W - W0, rho) / (12.0 * (1.0 - nu ** 2)) - bracket(Phi, W, rho)
-    r2 = bilap(Phi, rho) + 0.5 * (bracket(W, W, rho) - bracket(W0, W0, rho))
+    rho = rho_c
+    y = net_derivatives(model.net, rho)
+    dW = [None] + [ws * yi[:, :1] for yi in y[1:]]         # derivatives of W - W0
+    Phi = [None] + [ps * yi[:, 1:] for yi in y[1:]]        # derivatives of Phi
+    W0 = W0_derivatives(W0_fn, rho, 2)
+    W1, W2 = W0[1] + dW[1], W0[2] + dW[2]
+    r1 = bilap(dW, rho) / (12.0 * (1.0 - nu ** 2)) - (Phi[2] * W1 + Phi[1] * W2) / rho
+    r2 = bilap(Phi, rho) + (W1 * W2 - W0[1] * W0[2]) / rho
 
     # ---- free edge, rho = 1 -----------------------------------------------------------------
-    rb = torch.ones(1, 1, requires_grad=True)
-    Wb, Phib = model(rb)
-    dW = Wb - W0_fn(rb)
-    dW1 = d(dW, rb)
-    dW2 = d(dW1, rb)
-    radial = d(Phib, rb)                                   # Phi'(1) = 0
-    moment = dW2 + nu * dW1 / rb - (1.0 + nu) * theta      # edge moment with thermal term
-    shear = d(dW2 + dW1 / rb, rb)                          # d/drho of lap(W - W0) = 0
+    yb = net_derivatives(model.net, torch.ones(1, 1))
+    b1, b2, b3 = (ws * yb[k][:, :1] for k in (1, 2, 3))
+    radial = ps * yb[1][:, 1:]
+    moment = b2 + nu * b1 - (1.0 + nu) * theta
+    shear = b3 + b2 - b1                                   # d/drho of (f'' + f'/rho) at rho = 1
 
-    # ---- axis, rho = 0 (first derivatives only, so no division by rho) ---------------------
-    r0 = torch.zeros(1, 1, requires_grad=True)
-    W_0, Phi_0 = model(r0)
-    axis = torch.cat([d(W_0, r0), d(Phi_0, r0)])
+    # ---- axis, rho = 0 ----------------------------------------------------------------------
+    r0 = torch.zeros(1, 1)
+    y0 = net_derivatives(model.net, r0)
+    axis = torch.cat([W0_derivatives(W0_fn, r0, 1)[1] + ws * y0[1][:, :1], ps * y0[1][:, 1:]])
 
-    terms = {
-        "pde1": r1.pow(2).mean(),
-        "pde2": r2.pow(2).mean(),
-        "edge": radial.pow(2).sum() + moment.pow(2).sum() + shear.pow(2).sum(),
-        "axis": axis.pow(2).sum(),
-    }
+    terms = {"pde1": r1.pow(2).mean(), "pde2": r2.pow(2).mean(),
+             "edge": radial.pow(2).sum() + moment.pow(2).sum() + shear.pow(2).sum(),
+             "axis": axis.pow(2).sum()}
     total = lam["pde"] * (terms["pde1"] + terms["pde2"]) + lam["edge"] * terms["edge"] + lam["axis"] * terms["axis"]
     if w_center is not None:
-        terms["center"] = (W_0 - w_center).pow(2).sum()
+        terms["center"] = (model(r0)[0] - w_center).pow(2).sum()
         total = total + lam["center"] * terms["center"]
     return total, terms
