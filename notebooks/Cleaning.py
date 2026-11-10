@@ -4,9 +4,6 @@ import pathlib
 pd.set_option('display.max_columns', None)
 
 repo_directory = pathlib.Path(__file__).resolve().parent.parent
-#df1_path = repo_directory / 'data' / 'thermal_cycle_summary1.csv'
-
-#df = pd.read_csv(df1_path)
 
 
 def find_csv(folder):
@@ -14,7 +11,7 @@ def find_csv(folder):
 
     return csv_files
 
-
+######################################################## Not used. Make sure the FEA works, then show when this is used
 def coalese_data (folder) -> pd.DataFrame:
     '''
     :param folder:
@@ -23,6 +20,7 @@ def coalese_data (folder) -> pd.DataFrame:
     list_of_df = [pd.read_csv(df) for df in find_csv(folder)]
     df = pd.concat(list_of_df)
     return df
+###################################################################
 
 df = pd.read_csv(repo_directory/"data"/"dome.csv")
 df.columns = ['family', 'param', 'start_rise',

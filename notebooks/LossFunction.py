@@ -63,7 +63,7 @@ def W0_derivatives(W0_fn, rho, order):
     return [o.detach() for o in out]
 
 
-def MFvK_loss_fast(model, rho_c, nu, theta=None, lam=None, w_center=None, W0_fn=None, theta_res=0.0):
+def MFvK_loss(model, rho_c, nu, theta=None, lam=None, w_center=None, W0_fn=None, theta_res=0.0):
     """Drop-in replacement of MFvK_loss.MFvK_loss (see there for the arguments).  Returns (total_loss, dict_of_terms).
 
     The stress-free shape is always model.W0_fn (the model adds it to its output); passing a different W0_fn is refused.

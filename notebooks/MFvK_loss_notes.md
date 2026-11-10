@@ -1,6 +1,6 @@
 # PINN loss for the axisymmetric shallow-shell (Marguerre / Föppl–von Kármán) snap-through problem
 
-Notes for `MFvK_loss.py` and `networks.py`. A prime (′) means d/dρ unless a row says d/dr.
+Notes for `LossFunction.py` and `networks.py`. A prime (′) means d/dρ unless a row says d/dr.
 
 ## Variables and constants
 
@@ -82,7 +82,7 @@ the apex height swap: W(0) is prescribed and Θ becomes an unknown (see `learn_t
 | Edge, ρ = 1 | d/dρ lap(W − W0) = 0 | Free edge: zero effective shear. The N_r W′ term vanishes because Φ′(1) = 0 |
 
 Sign: with W0 = μ(1 − ρ²) (apex up) a positive Θ flattens the dome. For a flat disk (W0 = 0) the solution at small Θ is
-W = Θ(ρ² − 1)/2, so W(0) = −Θ/2. If W is measured the other way, flip `THETA_SIGN` in `MFvK_loss.py`.
+W = Θ(ρ² − 1)/2, so W(0) = −Θ/2. If W is measured the other way, flip `THETA_SIGN` in `LossFunction.py`.
 
 ## The network (`ShellPINN`)
 
