@@ -22,13 +22,8 @@ def coalese_data (folder) -> pd.DataFrame:
     return df
 ###################################################################
 
-df = pd.read_csv(repo_directory/"data"/"dome.csv")
-df.columns = ['family', 'param', 'start_rise',
-              'flat_on_heating', 'flat_on_cooling',
-              'max_step_over_median', 'snap_events']
+df = pd.read_csv("../data/dome.csv")
 
-df = df.drop(columns = ['family', 'param', 'max_step_over_median'])
-df['start_rise'] = np.abs(df['start_rise'])
 
 
 def find_floats (strings:list) -> list:
@@ -50,7 +45,14 @@ def split_FEA_snap_events(item):
         event_list1 = find_floats(events[1].split())
         return event_list0[0], event_list1[0]
 
+def clean_FEA_snap_events(df:pd.DataFrame) -> pd.DataFrame:
+    df.columns = ['family', 'param', 'start_rise',
+                  'flat_on_heating', 'flat_on_cooling',
+                  'max_step_over_median', 'snap_events']
 
-df['snap_events'] = df['snap_events'].apply(split_FEA_snap_events)
+    df = df.drop(columns=['family', 'param', 'max_step_over_median'])
+    df['start_rise'] = np.abs(df['start_rise'])
+    df['snap_events'] = df['snap_events'].apply(split_FEA_snap_events)
+    return df
 print(df.head())
 
