@@ -1,7 +1,7 @@
 """
-Fast version of MFvK_loss for ShellPINN: same loss, same arguments, same returned terms.
+Fast version of MvK_loss for ShellPINN: same loss, same arguments, same returned terms.
 
-In a previous version MFvK_loss got the 4th derivatives by calling autograd repeatedly (and recomputes W', W'', Phi', Phi'' for every
+In a previous version MvK_loss got the 4th derivatives by calling autograd repeatedly (and recomputes W', W'', Phi', Phi'' for every
 bracket), which builds a very deep graph.  Here the value and the first four rho-derivatives of the network output are
 carried forward through the layers together (chain rule written out for Linear and Tanh layers), so one forward pass
 gives everything the residuals need and backward() only goes through that single pass.
@@ -63,13 +63,13 @@ def W0_derivatives(W0_fn, rho, order):
     return [o.detach() for o in out]
 
 
-def MFvK_loss(model, rho_c, nu, theta=None, lam=None, w_center=None, W0_fn=None, theta_res=0.0):
-    """Drop-in replacement of MFvK_loss.MFvK_loss (see there for the arguments).  Returns (total_loss, dict_of_terms).
+def MvK_loss(model, rho_c, nu, theta=None, lam=None, w_center=None, W0_fn=None, theta_res=0.0):
+    """Drop-in replacement of MvK_loss.MvK_loss (see there for the arguments).  Returns (total_loss, dict_of_terms).
 
     The stress-free shape is always model.W0_fn (the model adds it to its output); passing a different W0_fn is refused.
     """
     if W0_fn is not None and W0_fn is not model.W0_fn:
-        raise ValueError("MFvK_loss_fast uses model.W0_fn; build the model with the W0 you want")
+        raise ValueError("MvK_loss_fast uses model.W0_fn; build the model with the W0 you want")
     W0_fn = model.W0_fn
     lam = {"pde": 1.0, "edge": 100.0, "axis": 100.0, "center": 100.0, **(lam or {})}
     if theta is None:
