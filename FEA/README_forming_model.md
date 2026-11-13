@@ -42,8 +42,11 @@ Outputs per case: `dome_h<height>.inp`, and with `--run` `dome_h<height>_cycle.c
 Heights used (mm):
 0.2052 0.2165 0.228 0.2395 0.2511 0.2629 0.2748 0.2867 0.2987 0.3107 0.3227 0.3348 0.3468 0.3589 0.371 0.3831 0.3951 0.4072 0.4193 0.4314 0.4435 0.4557 0.4678 0.48 0.4922 0.5044 0.5167 0.5287 0.5412 0.5538 0.5667 0.5795 0.5925 0.6054 0.6184 0.6313 0.6442 0.6571 0.6698 0.6826 0.6954 0.7079 0.7204 0.7331 0.7457 0.7583 0.7708 0.7833 0.7956 0.8081 0.8201 0.8323 0.8446 0.857 0.8693 0.8816 0.8941 0.9062 0.9183 0.9303 0.9423 0.9542 0.9661 0.9776 0.9894 1.0012 1.013 1.0248 1.0365 1.0481 1.0602 1.0718 1.0834 1.0949 1.1064 1.1179 1.1294
 
-Dome rise = apex minus rim of the bottom face; negative = cup, so every run starts at minus its `--heights` value.
-Snap detector: a change of the dome rise larger than 0.03 mm between saved increments, larger than 6 times the median change, and steeper than 0.1 mm/K.
+* Dome rise = apex minus rim of the bottom face.
+  * negative '--heights` value is simply a concave dome.
+* Snap detection: a change of the dome rise larger than 0.03 mm between saved increments
+  * larger than 6 times the median change
+  * steeper than 0.1 mm/K.
 
 ## Results from the earlier runs
 

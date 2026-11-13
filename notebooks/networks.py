@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 
 class ShellPINN(nn.Module):
-    """
+    '''
     (rho) -> (W, Phi), with W = W0 + (network output).
 
     * The network sees rho**2, so W - W0 and Phi are even in rho and W'(0) = Phi'(0) = 0 hold exactly.
@@ -10,10 +10,10 @@ class ShellPINN(nn.Module):
       (W = W0, Phi = 0). That is the exact solution at Theta = 0, so no pretraining is needed and
       the 4th derivatives are not polluted by a fitting error in W0.
     * The edge value is pinned (W(1) = W0(1), Phi(1) = 0) to remove the rigid-translation null mode.
-    * w_scale / phi_scale put the raw outputs at O(1); set them to roughly the expected size of
+    * w_scale / phi_scale put the raw outputs at O(1). Set them to roughly the expected size of
       W - W0 and Phi.
     * learn_theta=True makes Theta a trainable scalar (see displacement-controlled tracing in pinn_loss).
-    """
+    '''
 
     def __init__(self, W0_fn,
                  width=64,

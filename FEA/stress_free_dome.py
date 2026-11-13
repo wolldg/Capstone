@@ -2,20 +2,19 @@
 """
 Stress-free spherical-cap B1 bimetal disk: axisymmetric CalculiX model (CAX8R) and free-disk temperature cycle.
 
-This is the only FE simulation of the package.  There is no forming simulation: the dome is built directly in the
-geometry, stress-free, at the height the disk has AFTER forming and spring-back.
+This is the only FE simulation of the package. The dome is built directly in the
+geometry, stress-free, at the height the disk has after forming and spring-back.
 
---heights is that after-spring-back dome height in mm: apex-to-rim height of the convex (bottom) face of the free disk
-at room temperature, i.e. what a height gauge reads on the released part.  It is NOT the punch stroke or the depth
-under load.  The script converts it to the mid-surface rise that defines the spherical cap (about 0.001 to 0.002 mm
+--heights is that after-spring-back dome height in mm. Defined as apex-to-rim height of the convex (bottom) face of the free disk
+at room temperature. The script converts it to the mid-surface rise that defines the spherical cap (about 0.001 to 0.002 mm
 smaller, see mid_rise_from_released) and prints both.
 
 Geometry: two bonded concentric spherical layers of 0.1143 mm, planform radius 6.35 mm.  The cap is a CUP in the solver
-axes (apex below the rim, concave side up).  By default the concave (top) layer is the HIGH-expansion Alloy B, so
+axes (apex below the rim, concave side up).  The concave (top) layer is the HIGH-expansion Alloy B, so
 heating flattens the cup and drives it through to the other side.  --concave low swaps the alloys: the cup deepens on
 heating and flattens on cooling, so look for its snap on the cooling leg (and pass a --cycle that goes colder).
 
-Dome rise reported = (apex - rim) of the bottom face; negative = cup.  It starts at minus the --heights value.
+Dome rise reported = (apex - rim) of the bottom face; negative = cup.
 
 Units: mm, N, MPa, tonne, deg C.  Axisymmetric: X = radius, Y = disk axis.
 

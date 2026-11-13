@@ -32,10 +32,13 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
     return df
 ###################################################################
 
-#df = pd.read_csv("../data/dome.csv")
 
-
+# Finds the
+###################################################################
 def find_floats (strings:list) -> list:
+    '''
+    works with lists like ["cooling", "213.6", "C"] and appends floats by trial and error
+    '''
     temperatures = []
     for string in strings:
         try:
@@ -46,6 +49,10 @@ def find_floats (strings:list) -> list:
 
 
 def split_FEA_snap_events(item):
+    '''
+    works with items like "heating 214.6 C; cooling 213.6 C" or "none"
+    from dome.csv
+    '''
     if item == 'none':
         return None, None
     else:
@@ -55,6 +62,9 @@ def split_FEA_snap_events(item):
         return event_list0[0], event_list1[0]
 
 def clean_FEA_snap_events(df:pd.DataFrame) -> pd.DataFrame:
+    '''
+    Assembles pd.DataFrame features
+    '''
     df.columns = ['family', 'param', 'start_rise',
                   'flat_on_heating', 'flat_on_cooling',
                   'max_step_over_median', 'snap_events']
@@ -63,3 +73,5 @@ def clean_FEA_snap_events(df:pd.DataFrame) -> pd.DataFrame:
     df['start_rise'] = np.abs(df['start_rise'])
     df['snap_events'] = df['snap_events'].apply(split_FEA_snap_events)
     return df
+################################################################
+
