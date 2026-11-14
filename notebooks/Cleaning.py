@@ -15,8 +15,10 @@ def find_csv(folder):
 
 def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
     '''
-    :param folder:
-    :return:
+    input: folder and bool "filename_as_feature"
+    filename as feature is used for the FEA simulation runs. The files are named after the forming height.
+
+    Output: pd.DataFrame of concatenated data
     '''
     list_of_df = [pd.read_csv(df) for df in find_csv(folder)]
 
@@ -31,7 +33,8 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
     df = pd.concat(list_of_df)
     return df
 ###################################################################
-
+df = coalese_data(r'..\data_source')
+df.to_csv(r'..\data\pinn_data.csv')
 
 # Finds the
 ###################################################################
