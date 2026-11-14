@@ -13,6 +13,7 @@ plus what Jakomin & Kosel add:
 To follow the paper, both field equations are used in once-integrated (third-order) form:
     (1)  (1/k) (lap u)'  = Phi' W' / rho - P rho / 2 - F / (2 pi rho),   k = 12 (1 - nu^2),  u = W - W0
     (2)  (lap Phi)'      = -(W'^2 - W0'^2) / (2 rho)
+
 Differentiating rho*(1) and rho*(2) gives back the fourth-order equations of MvK_loss when P = F = 0.
 The integrated form only needs W0' (not W0''), so the kink of a parabolic-conic shell, where W0'' has a delta,
 is handled correctly. It also needs only 3rd derivatives of the network.
@@ -23,6 +24,7 @@ Use W_total() instead of model() to get the full deflection when F != 0.
 
 Nondimensional loads (h = total thickness, a = radius, E = modulus):
     P = p a^4 / (E h^4)        F = F_dim a^2 / (E h^4)
+
 Jakomin & Kosel's dimensionless temperature: tau = T / T_m, with T_m the temperature that flattens the
 parabolic part of the shell; in these units tau = Theta / (2 H0).
 
@@ -114,10 +116,3 @@ def JK_loss(model, rho_c, nu, theta=None, lam=None, w_center=None, W0_fn=None, t
         total = total + lam["center"] * terms["center"]
     return total, terms
 
-
-'''
-Retune lam. These residuals are integrals of your old ones, so their sizes differ and your current weights won’t carry over.
-Use W_total(model, rho, F, nu) when F ≠ 0. Calling model(rho) leaves out the force part, so update dome_height to use W_total.
-For beta < 1, add collocation points near ρ = beta. The exact third derivative jumps at the kink, so the residual will level off there.
-To compare with their results, use tau(theta, H0) = Θ/(2·H0), their dimensionless temperature T/T_m.
-'''
