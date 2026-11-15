@@ -33,8 +33,8 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
     df = pd.concat(list_of_df)
     return df
 ###################################################################
-df = coalese_data(r'..\data_source', filename_as_feature = True)
-#df.to_csv(r'..\data\MvK_data.csv', index = False)
+df = coalese_data(r'..\JK_data_source', filename_as_feature = True)
+df.to_csv(r'..\data\JK_data.csv', index = False)
 
 # Finds the
 ###################################################################
