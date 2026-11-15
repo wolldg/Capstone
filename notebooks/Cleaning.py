@@ -34,7 +34,7 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
     return df
 ###################################################################
 df = coalese_data(r'..\data_source', filename_as_feature = True)
-#df.to_csv(r'..\data\pinn_data.csv', index = False)
+#df.to_csv(r'..\data\MvK_data.csv', index = False)
 
 # Finds the
 ###################################################################
