@@ -75,6 +75,9 @@ def clean_FEA_snap_events(df:pd.DataFrame) -> pd.DataFrame:
     df = df.drop(columns=['family', 'param', 'max_step_over_median'])
     df['start_rise'] = np.abs(df['start_rise'])
     df['snap_events'] = df['snap_events'].apply(split_FEA_snap_events)
+    df['start_rise_in'] = (df['start_rise'] * 0.03937008).round(4)
+
+    fea_summary = pd.read_csv('../data/sweep_summary.csv')
+    df['forming_in'] = fea_summary['penetration_in'].round(4)
     return df
 ################################################################
-
