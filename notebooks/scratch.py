@@ -3,13 +3,18 @@ from Cleaning import clean_FEA_snap_events
 pd.set_option('display.max_columns', None)
 pd.set_option('display.max_rows', None)
 
+data = {'a': [1,3,3,5,5],
+        'b': [1,2,3,4,5],
+        'group': ['one','two','one','two','two'],}
+df = pd.DataFrame(data)
+df['equals'] = df['a'] + df['b']
+#df['group_min_idx'] = df.groupby('group')['equals'].transform('idxmin')
+idx = df.groupby('group')['equals'].idxmin()
 
-raw_FEA_data = pd.read_csv('../data/dome.csv')
+df['group_min_idx'] = df.index.isin(idx)
 
-clean_data = clean_FEA_snap_events(raw_FEA_data)
-clean_data['start_rise_in'] = (clean_data['start_rise'] * 0.03937008).round(4)
-fea_summary = pd.read_csv('../data/sweep_summary.csv')
-clean_data['forming_in'] = fea_summary['penetration_in'].round(4)
-print(fea_summary.columns)
+#df['group_min'] = df.groupby('group')['equals'].transform('min')
+print(df.head())
 
-clean_data.to_csv('../data/clean_dome.csv', index=False)
+result = df.loc[idx, ['group', 'a', 'b']]
+print(result)
