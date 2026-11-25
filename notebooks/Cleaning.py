@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import pathlib
 pd.set_option('display.max_columns', None)
+pd.set_option('display.max_rows', None)
 
 repo_directory = pathlib.Path(__file__).resolve().parent.parent
 
@@ -34,9 +35,9 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
     return df
 ###################################################################
 df = coalese_data(r'..\JK_data_source', filename_as_feature = True)
-df.to_csv(r'..\data\JK_data.csv', index = False)
+#df.to_csv(r'..\data\JK_data.csv', index = False)
 
-# Finds the
+
 ###################################################################
 def find_floats (strings:list) -> list:
     '''
@@ -79,5 +80,22 @@ def clean_FEA_snap_events(df:pd.DataFrame) -> pd.DataFrame:
 
     fea_summary = pd.read_csv('../data/sweep_summary.csv')
     df['forming_in'] = fea_summary['penetration_in'].round(4)
+
+    return df
+
+def add_boolean_snap(df) -> pd.DataFrame:
+    '''
+    Adds one column, booleans of the snap_event
+    also drops NA
+    '''
+
+    df['snap'] = any(isinstance(x, float) for x in df['snap_events'])
+    df['flat_on_heating'] = df['flat_on_heating'].replace('-', np.nan)
+    df.dropna(subset=['flat_on_heating'], inplace=True)
     return df
 ################################################################
+
+df = pd.read_csv('../data/clean_dome.csv')
+df = add_boolean_snap(df)
+df.to_csv('../data/clean_dome.csv')
+print(df)
