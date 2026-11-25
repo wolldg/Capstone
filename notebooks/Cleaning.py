@@ -83,19 +83,18 @@ def clean_FEA_snap_events(df:pd.DataFrame) -> pd.DataFrame:
 
     return df
 
+
 def add_boolean_snap(df) -> pd.DataFrame:
     '''
     Adds one column, booleans of the snap_event
-    also drops NA
+    also drops rows where the temperature was parsed as "-"
     '''
 
     df['snap'] = any(isinstance(x, float) for x in df['snap_events'])
+
     df['flat_on_heating'] = df['flat_on_heating'].replace('-', np.nan)
     df.dropna(subset=['flat_on_heating'], inplace=True)
     return df
-################################################################
 
-df = pd.read_csv('../data/clean_dome.csv')
-df = add_boolean_snap(df)
-df.to_csv('../data/clean_dome.csv')
-print(df)
+
+################################################################
