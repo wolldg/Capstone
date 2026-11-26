@@ -76,7 +76,9 @@ def W_total(model, rho, F=0.0, nu=0.3):
     return W
 
 
-def JK_residuals(u, Phi, W0d, rho, nu, P=0.0, F=0.0):
+def JK_residuals(u, Phi, W0d, rho, nu,
+                 P=0.0, F=0.0,
+                 chi1=0.0, eps1=0.0):
     '''
     Interior residuals of integrated equations 1 and 2
     1.  (1/k) (lap u)'  = Phi' W' / rho - P rho / 2 - F / (2 pi rho),   k = 12 (1 - nu^2),  u = W - W0
@@ -89,13 +91,16 @@ def JK_residuals(u, Phi, W0d, rho, nu, P=0.0, F=0.0):
     lap_prime = lambda f: f[3] + f[2] / rho - f[1] / rho ** 2
     c = _c_force(F, nu)
     W1 = W0d[1] + u[1] + c * (2.0 * rho * torch.log(rho) + rho)
-    r1 = lap_prime(u) / k - Phi[1] * W1 / rho + P * rho / 2.0
-    r2 = lap_prime(Phi) + (W1 ** 2 - W0d[1] ** 2) / (2.0 * rho)
+    #r1 = lap_prime(u) / k - Phi[1] * W1 / rho + P * rho / 2.0
+    #r2 = lap_prime(Phi) + (W1 ** 2 - W0d[1] ** 2) / (2.0 * rho)
+    r1 = (lap_prime(u) - (1.0 + nu) * chi1) / k - Phi[1] * W1 / rho + P * rho / 2.0
+    r2 = lap_prime(Phi) + (W1 ** 2 - W0d[1] ** 2) / (2.0 * rho) + eps1
     return r1, r2
 
 def JK_loss(model, rho_c, nu,
             theta=None, lam=None, w_center=None, W0_fn=None,
-            theta_res=0.0, P=0.0, F=0.0):
+            theta_res=0.0, P=0.0, F=0.0,
+            chi_fn=None, eps_fn=None):
     '''
     Built off of MvK_loss, this function takes additional arguments
     :param lam: loss weights
@@ -119,15 +124,23 @@ def JK_loss(model, rho_c, nu,
     y = net_derivatives(model.net, rho)
     u = [ws * yi[:, :1] for yi in y[:4]]
     Phi = [ps * yi[:, 1:] for yi in y[:4]]
-    r1, r2 = JK_residuals(u, Phi, W0_derivatives(model.W0_fn, rho, 1), rho, nu, P, F)
+    #r1, r2 = JK_residuals(u, Phi, W0_derivatives(model.W0_fn, rho, 1), rho, nu, P, F)
+    # chi' and eps' from the residual fields (W0_derivatives works for any function of rho)
+    chi1 = W0_derivatives(chi_fn, rho, 1)[1] if chi_fn is not None else 0.0
+    eps1 = W0_derivatives(eps_fn, rho, 1)[1] if eps_fn is not None else 0.0
+    r1, r2 = JK_residuals(u, Phi, W0_derivatives(model.W0_fn, rho, 1), rho, nu, P, F, chi1, eps1)
 
-    # simply supported edge, rho = 1 (W(1) = W0(1) is built into the model)
+    # simply supported edge: rho = 1 (W(1) = W0(1) is built into the model)
+    # the built-in curvature at the rim adds to the thermal edge moment
     yb = net_derivatives(model.net, torch.ones(1, 1))
     b1, b2 = ws * yb[1][:, :1], ws * yb[2][:, :1]
     radial = ps * yb[1][:, 1:]                                         # Phi'(1) = 0: no radial force
     moment = b2 + nu * b1 + c * (3.0 + nu) - (1.0 + nu) * theta
+    chi_edge = chi_fn(torch.ones(1, 1)).detach() if chi_fn is not None else 0.0
+    moment = b2 + nu * b1 + c * (3.0 + nu) - (1.0 + nu) * (theta + chi_edge)
 
     # apex, rho = 0: no change of slope, no radial stress gradient
+
     y0 = net_derivatives(model.net, torch.zeros(1, 1))
     axis = torch.cat([ws * y0[1][:, :1], ps * y0[1][:, 1:]])
 
