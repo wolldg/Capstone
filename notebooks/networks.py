@@ -12,7 +12,7 @@ class ShellPINN(nn.Module):
     * The edge value is pinned (W(1) = W0(1), Phi(1) = 0) to remove the rigid-translation null mode.
     * w_scale / phi_scale put the raw outputs at O(1). Set them to roughly the expected size of
       W - W0 and Phi.
-    * learn_theta=True makes Theta a trainable scalar (see displacement-controlled tracing in pinn_loss).
+    * learn_theta=True makes Theta a trainable scalar (see displacement-controlled tracing in JK_loss).
     '''
 
     def __init__(self, W0_fn,

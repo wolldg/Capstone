@@ -28,6 +28,23 @@ def W0_parabolic_conic(H0, beta=1.0):
     return W0
 
 
+def W0_parabolic_plate(H0, beta=0.5):
+    '''
+    Jakomin & Kosel Eq. 7.12: flat plate for rho <= beta, parabola out to the edge.
+    Total rise H0 (in thicknesses); beta = b/a (their example: 7.5/15 = 0.5).
+    :param H0: Same total rise for every beta
+    :param beta: parabola = rho > beta
+                 plate = rho <= beta
+                 beta = 1 undefined (beta = 1 divides by zero)
+                 beta = 0 -> H0 (1-rho^2)
+    :return: W0
+    '''
+    def W0(rho):
+        y = torch.where(rho <= beta, torch.zeros_like(rho), (rho ** 2 - beta ** 2) / (1.0 - beta ** 2))
+        return H0 * (1.0 - y)
+    return W0
+
+
 def tau(theta, H0):
     '''
     Dimensionless temperature T/T_m
