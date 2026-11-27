@@ -1,6 +1,8 @@
 import pandas as pd
 import numpy as np
 import pathlib
+from PINN_Notebook import trace_snap
+
 pd.set_option('display.max_columns', None)
 pd.set_option('display.max_rows', None)
 
