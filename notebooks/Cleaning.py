@@ -1,7 +1,6 @@
 import pandas as pd
 import numpy as np
 import pathlib
-from PINN_Notebook import trace_snap
 
 pd.set_option('display.max_columns', None)
 pd.set_option('display.max_rows', None)
@@ -36,7 +35,7 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
     df = pd.concat(list_of_df)
     return df
 ###################################################################
-df = coalese_data(r'..\JK_data_source', filename_as_feature = True)
+#df = coalese_data(r'..\JK_data_source', filename_as_feature = True)
 #df.to_csv(r'..\data\JK_data.csv', index = False)
 
 
