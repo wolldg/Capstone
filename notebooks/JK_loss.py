@@ -1,3 +1,7 @@
+import math
+import torch
+from LossFunction import net_derivatives, W0_derivatives, THETA_SIGN
+
 '''
 Same physics as MvK_loss (Marguerre / von Karman, uniform temperature through the thermal edge moment),
 plus what Jakomin & Kosel add:
@@ -7,9 +11,6 @@ plus what Jakomin & Kosel add:
   * the apex force enters as the integration constant c = -F/(2 pi) of the once-integrated
     equilibrium equation (Eq. 6.14)
 '''
-import math
-import torch
-from LossFunction import net_derivatives, W0_derivatives, THETA_SIGN
 
 
 def W0_parabolic_conic(H0, beta=1.0):
@@ -124,7 +125,7 @@ def JK_loss(model, rho_c, nu,
     y = net_derivatives(model.net, rho)
     u = [ws * yi[:, :1] for yi in y[:4]]
     Phi = [ps * yi[:, 1:] for yi in y[:4]]
-    #r1, r2 = JK_residuals(u, Phi, W0_derivatives(model.W0_fn, rho, 1), rho, nu, P, F)
+
     # chi' and eps' from the residual fields (W0_derivatives works for any function of rho)
     chi1 = W0_derivatives(chi_fn, rho, 1)[1] if chi_fn is not None else 0.0
     eps1 = W0_derivatives(eps_fn, rho, 1)[1] if eps_fn is not None else 0.0
@@ -134,7 +135,7 @@ def JK_loss(model, rho_c, nu,
     # the built-in curvature at the rim adds to the thermal edge moment
     yb = net_derivatives(model.net, torch.ones(1, 1))
     b1, b2 = ws * yb[1][:, :1], ws * yb[2][:, :1]
-    radial = ps * yb[1][:, 1:]                                         # Phi'(1) = 0: no radial force
+    radial = ps * yb[1][:, 1:]                                                    # Phi'(1) = 0: no radial force
     moment = b2 + nu * b1 + c * (3.0 + nu) - (1.0 + nu) * theta
     chi_edge = chi_fn(torch.ones(1, 1)).detach() if chi_fn is not None else 0.0
     moment = b2 + nu * b1 + c * (3.0 + nu) - (1.0 + nu) * (theta + chi_edge)
