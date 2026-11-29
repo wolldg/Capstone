@@ -1,6 +1,6 @@
 LICENSE AND DATA USE NOTICE
 
-Copyright (C) 2026 [Author Name] <wollberg@umich.edu>
+Copyright (C) 2026 [Dillon Wollberg] <wollberg@umich.edu>
 
 This repository contains three categories of material. Each is governed
 differently, as described below. This notice is consistent with the
@@ -12,15 +12,14 @@ sections of the README.
 -----------------------------------
 
 All original source code, scripts, CalculiX input files and configuration
-in this repository (including everything in the `simulations/` directory),
-together with the documentation and the synthetic data generated from them,
-are licensed under the GNU General Public License, version 3 or (at your
-option) any later version (GPL-3.0-or-later).
+in this repository, together with the documentation and the synthetic data
+generated from them, are licensed under the GNU General Public License,
+version 3 or any later version (GPL-3.0-or-later).
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+    any later version.
 
     This program is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -33,8 +32,8 @@ option) any later version (GPL-3.0-or-later).
 The full text of the GNU General Public License, version 3, is available at
 https://www.gnu.org/licenses/gpl-3.0.txt
 
-The synthetic data produced by the CalculiX simulations can be reproduced
-directly with the scripts in `simulations/`.
+The synthetic data produced by the CalculiX and gmsh simulations can be reproduced
+directly with the scripts in `FEA/`.
 
 
 2. THIRD-PARTY CODE, PACKAGES AND DATA
@@ -56,14 +55,13 @@ its own license.
 3. PROPRIETARY MATERIALS NOT LICENSED
 -------------------------------------
 
-The experimental/laboratory dataset used in this project was generated
+The experimental/laboratory dataset used in this project was produced
 using proprietary equipment and facilities owned by Acron Aviation.
 Because of usage restrictions, the following are NOT part of this
 repository and are NOT licensed for use, copying, modification or
 redistribution under this file or under the GPL:
 
   - Raw physical test data
-  - Proprietary CAD models
   - Any material that reproduces or can be used to reconstruct the above
 
 All rights in these materials are reserved by their owner. The GPL

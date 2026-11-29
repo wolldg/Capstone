@@ -1,4 +1,4 @@
-# B1 bimetal disk: stress-free dome snap model (CalculiX)
+# Bimetal disk: stress-free dome snap model (CalculiX)
 
 One FE simulation: an axisymmetric CalculiX model (CAX8R, second order) of a 12.7 mm Truflex B1 (ASTM TM1) disk, two bonded
 0.1143 mm layers, built as a **stress-free spherical dome** and put through a free-disk temperature cycle. `stress_free_dome.py`
@@ -21,6 +21,8 @@ The model takes the height only. The disk is assumed to be a spherical cap with 
 ## Run
 
 ** Install [PrePoMax v3](https://prepomax.fs.um.si/downloads/) ** This is where "C:\path\to\ccx_dynamic.exe" comes from.
+
+** Install [Gmsh](https://gmsh.info/) ** making the cad package and exporting visualizations.
 
     python stress_free_dome.py --heights 0.45 0.50 0.55 0.60 --run --ccx "C:\path\to\ccx_dynamic.exe" --outdir sf
     python plot_results.py results "sf/dome_h*_cycle.csv"

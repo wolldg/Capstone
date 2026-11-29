@@ -1,7 +1,7 @@
 # Capstone
 Physics Informed Neural Network (PINN) on the snap-though and snap-back of bimetallic spherical caps 
 
-**Team:** Team Timoshenko  
+**Team:** 28  
 **Author:** Dillon Wollberg  
 **Course:** SIADS 699 - Capstone Project 
 
@@ -16,8 +16,7 @@ This repository contains the codebase, simulation scripts, and data pipeline for
 * **Data Ownership:** The experimental/laboratory dataset used in this project was generated using proprietary equipment and facilities owned by Acron Aviation. 
 * **Access & Restrictions:** Due to usage restrictions, raw physical test data and proprietary CAD models cannot be publicly redistributed.
 * **Data Access Instructions:** 
-  * All synthetic data generated via open-source CalculiX simulations can be reproduced directly using the scripts provided in the `simulations/` directory.
-  * Collaborators and project mentors needing access to masked or anonymized laboratory evaluation data should contact the author at `wollberg@umich.edu`.
+  * All synthetic data generated via open-source CalculiX simulations can be reproduced directly using the scripts provided in the `FEA/` directory.
   * All open-source code libraries and external data sources used adhere strictly to their respective redistribution licenses.
 
 ---
@@ -32,6 +31,9 @@ This repository contains the codebase, simulation scripts, and data pipeline for
 
 ### Environment Dependencies
 The exact dependencies required to run the code are listed in `requirements.txt`. To set up the Python environment:
+FEA solver and CAD dependencies:
+  ** PrePoMax v3 ** This is where "C:\path\to\ccx_dynamic.exe" comes from.
+  ** gmsh ** 
 
 ```bash
 pip install -r requirements.txt
