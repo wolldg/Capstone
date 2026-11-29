@@ -55,7 +55,7 @@ def find_floats (strings:list) -> list:
 
 def split_FEA_snap_events(item):
     '''
-    works with items like "heating 214.6 C; cooling 213.6 C" or "none"
+    works with strings like "heating 214.6 C; cooling 213.6 C" or "none"
     from dome.csv
     '''
     if item == 'none':
@@ -74,13 +74,19 @@ def clean_FEA_snap_events(df:pd.DataFrame) -> pd.DataFrame:
                   'flat_on_heating', 'flat_on_cooling',
                   'max_step_over_median', 'snap_events']
 
-    df = df.drop(columns=['family', 'param', 'max_step_over_median'])
-    df['start_rise'] = np.abs(df['start_rise'])
+
+    df['height_mm'] = np.abs(df['start_rise'])
     df['snap_events'] = df['snap_events'].apply(split_FEA_snap_events)
-    df['start_rise_in'] = (df['start_rise'] * 0.03937008).round(4)
+    df['upper_snap_C'] = df['snap_events'].str[0]
+    df['lower_snap_C'] = df['snap_events'].str[1]
+    df['height_in'] = (df['start_rise'] * 0.03937008).round(4)
+    df['start_rise'] = df['start_rise'].abs()
 
     fea_summary = pd.read_csv('../data/sweep_summary.csv')
     df['forming_in'] = fea_summary['penetration_in'].round(4)
+    df = df.drop(columns=['family', 'param', 'max_step_over_median',
+                          'flat_on_heating', 'flat_on_cooling',
+                          'snap_events', 'height_in'])
 
     return df
 
@@ -99,3 +105,7 @@ def add_boolean_snap(df) -> pd.DataFrame:
 
 
 ################################################################
+df = pd.read_csv('../data/dome.csv')
+clean_df = clean_FEA_snap_events(df)
+#clean_df.to_csv('../data/clean_dome.csv', index=False)
+
