@@ -1,6 +1,5 @@
 import math
 import torch
-from LossFunction import net_derivatives, W0_derivatives, THETA_SIGN
 
 '''
 Same physics as MvK_loss (Marguerre / von Karman, uniform temperature through the thermal edge moment),
@@ -11,6 +10,20 @@ plus what Jakomin & Kosel add:
   * the apex force enters as the integration constant c = -F/(2 pi) of the once-integrated
     equilibrium equation (Eq. 6.14)
 '''
+torch.set_default_dtype(torch.float64)
+# The sign of the Theta term depends on which way W is measured: flip THETA_SIGN if needed.
+THETA_SIGN = +1.0
+
+
+def d(f, x):
+    '''
+    df/dx, keeping the graph so the result can be differentiated again.
+    :return: zeros if f does not depend on x (e.g. the 2nd derivative of a quadratic W0).
+    '''
+    if not f.requires_grad:
+        return torch.zeros_like(x)
+    g = torch.autograd.grad(f, x, grad_outputs=torch.ones_like(f), create_graph=True, allow_unused=True)[0]
+    return torch.zeros_like(x) if g is None else g
 
 
 def W0_parabolic_conic(H0, beta=1.0):
@@ -97,6 +110,47 @@ def JK_residuals(u, Phi, W0d, rho, nu,
     r1 = (lap_prime(u) - (1.0 + nu) * chi1) / k - Phi[1] * W1 / rho + P * rho / 2.0
     r2 = lap_prime(Phi) + (W1 ** 2 - W0d[1] ** 2) / (2.0 * rho) + eps1
     return r1, r2
+
+
+def net_derivatives(net, rho):
+    '''
+    Network output and its first four derivatives with respect to rho, for a network fed with s = rho**2.
+
+    :Return: [y, y1, y2, y3, y4], each of shape (N, n_outputs).
+    '''
+    z = [rho ** 2, 2.0 * rho, 2.0 * torch.ones_like(rho), torch.zeros_like(rho), torch.zeros_like(rho)]
+    for layer in net:
+        if isinstance(layer, nn.Linear):
+            z = [layer(z[0])] + [zi @ layer.weight.T for zi in z[1:]]
+        elif isinstance(layer, nn.Tanh):
+            z0, z1, z2, z3, z4 = z
+            f = torch.tanh(z0)
+            f1 = 1.0 - f * f                              # derivatives of tanh with respect to its argument
+            f2 = -2.0 * f * f1
+            f3 = -2.0 * (f1 * f1 + f * f2)
+            f4 = -2.0 * (3.0 * f1 * f2 + f * f3)
+            z = [f,                                       # chain rule (Faa di Bruno) up to order 4
+                 f1 * z1,
+                 f2 * z1 ** 2 + f1 * z2,
+                 f3 * z1 ** 3 + 3.0 * f2 * z1 * z2 + f1 * z3,
+                 f4 * z1 ** 4 + 6.0 * f3 * z1 ** 2 * z2 + f2 * (3.0 * z2 ** 2 + 4.0 * z1 * z3) + f1 * z4]
+        else:
+            raise TypeError("net_derivatives supports nn.Linear and nn.Tanh layers only, got %s" % type(layer).__name__)
+    return z
+
+
+def W0_derivatives(W0_fn, rho, order):
+    '''
+    W0 and its rho-derivatives up to `order` by autograd (W0 has no trainable parameters).
+    The result is detached: it is a constant of the loss.
+    '''
+
+    r = rho.detach().clone().requires_grad_(True)
+    out = [W0_fn(r) + 0.0 * r]
+    for _ in range(order):
+        out.append(d(out[-1], r))
+    return [o.detach() for o in out]
+
 
 def JK_loss(model, rho_c, nu,
             theta=None, lam=None, w_center=None, W0_fn=None,
