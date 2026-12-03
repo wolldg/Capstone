@@ -59,7 +59,7 @@ def split_FEA_snap_events(item):
     from dome.csv
     '''
     if item == 'none':
-        return None, None
+        return (0.0, 0.0)
     else:
         events = item.split(';')
         event_list0 = find_floats(events[0].split())
@@ -107,5 +107,5 @@ def add_boolean_snap(df) -> pd.DataFrame:
 ################################################################
 df = pd.read_csv('../data/dome.csv')
 clean_df = clean_FEA_snap_events(df)
-#clean_df.to_csv('../data/clean_dome.csv', index=False)
+clean_df.to_csv('../data/clean_dome.csv', index=False)
 
