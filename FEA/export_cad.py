@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 STEP export of the stress-free spherical domes (same geometry as stress_free_dome.py), for inspection.
 

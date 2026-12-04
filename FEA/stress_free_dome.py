@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Stress-free spherical-cap B1 bimetal disk: axisymmetric CalculiX model (CAX8R) and free-disk temperature cycle.
 

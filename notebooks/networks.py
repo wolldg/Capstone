@@ -31,7 +31,7 @@ class ShellPINN(nn.Module):
             nn.Linear(width, 2)
         )
         # random initial W - W0 gives large fourth derivative residuals
-        # Θ is the dimensionless thermal load, it should start at 0, and
+        # Θ is the dimensionless thermal load, it starts at 0.
         last = self.net[-1]
         nn.init.zeros_(last.weight)
         nn.init.zeros_(last.bias)

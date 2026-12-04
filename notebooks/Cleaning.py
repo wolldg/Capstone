@@ -35,12 +35,10 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
 
     df = pd.concat(list_of_df)
     return df
-###################################################################
-#df = coalese_data(r'..\JK_data_source', filename_as_feature = True)
-#df.to_csv(r'..\data\JK_data.csv', index = False)
 
 
-###################################################################
+# Flagging FEA Snaps
+#####################################################################################
 def find_floats (strings:list) -> list:
     '''
     works with lists like ["cooling", "213.6", "C"] and appends floats by trial and error
@@ -103,10 +101,4 @@ def add_boolean_snap(df) -> pd.DataFrame:
     df['flat_on_heating'] = df['flat_on_heating'].replace('-', np.nan)
     df.dropna(subset=['flat_on_heating'], inplace=True)
     return df
-
-
-################################################################
-df = pd.read_csv('../data/dome.csv')
-clean_df = clean_FEA_snap_events(df)
-clean_df.to_csv('../data/clean_dome.csv', index=False)
 

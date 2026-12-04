@@ -2,15 +2,7 @@ import math
 import torch
 import torch.nn as nn
 
-'''
-Same physics as MvK_loss (Marguerre / von Karman, uniform temperature through the thermal edge moment),
-plus what Jakomin & Kosel add:
-  * a parabolic-conic stress-free shape, with a kink in the meridian at rho = beta = b/a  (their Eq. 7.1)
-  * a uniform pressure P and an apex force F, both pushing the dome toward inversion
-  * a simply supported edge: held vertically, free radially, zero meridional force and moment (Eq. 6.15)
-  * the apex force enters as the integration constant c = -F/(2 pi) of the once-integrated
-    equilibrium equation (Eq. 6.14)
-'''
+
 torch.set_default_dtype(torch.float64)
 # The sign of the Theta term depends on which way W is measured: flip THETA_SIGN if needed.
 THETA_SIGN = +1.0
@@ -94,6 +86,15 @@ def W_total(model, rho, F=0.0, nu=0.3):
 def JK_residuals(u, Phi, W0d, rho, nu,
                  P=0.0, F=0.0,
                  chi1=0.0, eps1=0.0):
+    '''
+    Same physics as MvK_loss (Marguerre / von Karman, uniform temperature through the thermal edge moment),
+    plus what Jakomin & Kosel add:
+      * a parabolic-conic stress-free shape, with a kink in the meridian at rho = beta = b/a  (their Eq. 7.1)
+      * a uniform pressure P and an apex force F, both pushing the dome toward inversion
+      * a simply supported edge: held vertically, free radially, zero meridional force and moment (Eq. 6.15)
+      * the apex force enters as the integration constant c = -F/(2 pi) of the once-integrated
+        equilibrium equation (Eq. 6.14)
+    '''
     '''
     Interior residuals of integrated equations 1 and 2
     1.  (1/k) (lap u)'  = Phi' W' / rho - P rho / 2 - F / (2 pi rho),   k = 12 (1 - nu^2),  u = W - W0
@@ -192,8 +193,6 @@ def JK_loss(model, rho_c, nu,
     moment = b2 + nu * b1 + c * (3.0 + nu) - (1.0 + nu) * theta
     chi_edge = chi_fn(torch.ones(1, 1)).detach() if chi_fn is not None else 0.0
     moment = b2 + nu * b1 + c * (3.0 + nu) - (1.0 + nu) * (theta + chi_edge)
-
-    # apex, rho = 0: no change of slope, no radial stress gradient
 
     y0 = net_derivatives(model.net, torch.zeros(1, 1))
     axis = torch.cat([ws * y0[1][:, :1], ps * y0[1][:, 1:]])

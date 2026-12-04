@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Plot + summary table of the thermal cycles of the stress-free domes.
    python plot_results.py OUTDIR "sf/dome_h*_cycle.csv" [more patterns ...]"""
 import argparse, csv, glob, os, re

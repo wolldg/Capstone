@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build the CAD inspection package of the stress-free domes: STEP files + section preview + numeric check table.
    python make_cad_package.py OUTDIR --heights 0.45 0.50 0.55 0.60
 --heights has the same meaning as in stress_free_dome.py: dome height AFTER forming spring-back (bottom face, apex to rim), mm."""
