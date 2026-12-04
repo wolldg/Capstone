@@ -8,12 +8,11 @@ Physics Informed Neural Network (PINN) on the snap-though and snap-back of bimet
 ---
 
 ## Executive Summary & Overview
-This repository contains the codebase, simulation scripts, and data pipeline for predicting the snap-through behavior and optimal geometric parameters of bimetallic thermostatic shells using Physics-Informed Neural Networks (PINNs) and finite-element analysis.
+This repository contains the codebase, simulation scripts, and data pipeline for predicting the snap-through behavior of bimetallic thermostatic shells using Physics-Informed Neural Networks (PINNs) and finite-element analysis.
 
 ---
 
 ## Data Access & Ownership Statement
-* **Data Ownership:** The experimental/laboratory dataset used in this project was generated using proprietary equipment and facilities owned by Acron Aviation. 
 * **Access & Restrictions:** Due to usage restrictions, raw physical test data and proprietary CAD models cannot be publicly redistributed.
 * **Data Access Instructions:** 
   * All synthetic data generated via open-source CalculiX simulations can be reproduced directly using the scripts provided in the `FEA/` directory.
@@ -35,5 +34,39 @@ FEA solver and CAD dependencies:
   ** PrePoMax v3 ** This is where "C:\path\to\ccx_dynamic.exe" comes from.
   ** gmsh ** 
 
+### Using This Repository
+notebooks/
+* MvK_loss_notes.md
+  * An overview of the loss function, named after the Marguerre-von Karman Theory of shallow elastic shells.
+* PINN_JK_Validation.ipynb
+  * Compares results of the PINN to the parabolic-conic shell from the Jakomin and Kosel research article.
+* PINN_Notebook.ipynb
+  * Works through an array of shell geometries and presents the snapping temperatures.
+  * Demonstrates calibration functions.
+
+FEA/
+* README_forming_model.md
+  * Describes the cad and FEA process, and shows how to generate the same data.
+
+JK_data_source/
+* A dumping location for data generation files for concatenation.
+
+data/
+* Stores data for the notebooks.
+
 ```bash
 pip install -r requirements.txt
+```
+---
+
+## References
+
+1. K. Marguerre, "Zur Theorie der gekrümmten Platte großer Formänderung," in
+   *Proceedings of the 5th International Congress for Applied Mechanics*,
+   Cambridge, MA, 1938, pp. 93–101.
+2. S. Timoshenko and S. Woinowsky-Krieger, *Theory of Plates and Shells*,
+   2nd ed. New York: McGraw-Hill, 1959.
+3. M. Jakomin et al., "Stability of the Shallow Axisymmetric Parabolic-Conic
+   Bimetallic Shell by Nonlinear Theory," *Mathematical Problems in
+   Engineering*, vol. 2011, Art. no. 145638, 2011.
+   [doi:10.1155/2011/145638](https://doi.org/10.1155/2011/145638)

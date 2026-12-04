@@ -106,8 +106,6 @@ def JK_residuals(u, Phi, W0d, rho, nu,
     lap_prime = lambda f: f[3] + f[2] / rho - f[1] / rho ** 2
     c = _c_force(F, nu)
     W1 = W0d[1] + u[1] + c * (2.0 * rho * torch.log(rho) + rho)
-    #r1 = lap_prime(u) / k - Phi[1] * W1 / rho + P * rho / 2.0
-    #r2 = lap_prime(Phi) + (W1 ** 2 - W0d[1] ** 2) / (2.0 * rho)
     r1 = (lap_prime(u) - (1.0 + nu) * chi1) / k - Phi[1] * W1 / rho + P * rho / 2.0
     r2 = lap_prime(Phi) + (W1 ** 2 - W0d[1] ** 2) / (2.0 * rho) + eps1
     return r1, r2

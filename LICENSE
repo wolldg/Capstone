@@ -55,14 +55,7 @@ its own license.
 3. PROPRIETARY MATERIALS NOT LICENSED
 -------------------------------------
 
-The experimental/laboratory dataset used in this project was produced
-using proprietary equipment and facilities owned by Acron Aviation.
-Because of usage restrictions, the following are NOT part of this
-repository and are NOT licensed for use, copying, modification or
-redistribution under this file or under the GPL:
-
-  - Raw physical test data
-  - Any material that reproduces or can be used to reconstruct the above
+Acron Aviation/Technologies laboratory datasets were not used in this project.
 
 All rights in these materials are reserved by their owner. The GPL
 grant in Section 1 does not extend to them, and nothing in this file
