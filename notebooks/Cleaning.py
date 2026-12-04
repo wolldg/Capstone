@@ -7,9 +7,9 @@ pd.set_option('display.max_rows', None)
 
 repo_directory = pathlib.Path(__file__).resolve().parent.parent
 
-# Combining .csv files after producing them individually
+# Combining .csv files after producing them individually (reproduce JK_data)
 ########################################################
-def find_csv(folder):
+def _find_csv(folder):
     csv_files = list(pathlib.Path(folder).glob("*.csv"))
 
     return csv_files
@@ -22,12 +22,12 @@ def coalese_data (folder, filename_as_feature = False) -> pd.DataFrame:
 
     Output: pd.DataFrame of concatenated data
     '''
-    list_of_df = [pd.read_csv(df) for df in find_csv(folder)]
+    list_of_df = [pd.read_csv(df) for df in _find_csv(folder)]
 
     count = 0
     if filename_as_feature: # The starting height of the disk as a feature
         for df in list_of_df:
-            file_string = str(find_csv(folder)[count])
+            file_string = str(_find_csv(folder)[count])
             measurement_location = file_string.split('\\')[-1][:-4]
             df['height_mm'] = [measurement_location for _ in range(len(df))]
             count += 1

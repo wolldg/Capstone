@@ -1,5 +1,6 @@
 import math
 import torch
+import torch.nn as nn
 
 '''
 Same physics as MvK_loss (Marguerre / von Karman, uniform temperature through the thermal edge moment),
