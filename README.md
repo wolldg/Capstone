@@ -56,9 +56,16 @@ data/
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+# Mac:
+source .venv/bin/activate
+# Windows policy may need to be changed:
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+# Windows: 
+.venv\Scripts\activate
+# Windows PowerShell:
+.venv\Scripts\activate.ps1
 pip install -r requirements.txt
-# or
+# or Mac
 python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 ```
 ---
