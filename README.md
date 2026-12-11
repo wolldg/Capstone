@@ -70,6 +70,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
+## Interpreter
+After installing the requirements and setting up the virtual environment, there should be an existing interpreter to select in the virtual environment.
 ---
 
 ## References
