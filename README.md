@@ -53,20 +53,22 @@ JK_data_source/
 
 data/
 * Stores data for the notebooks.
-
-```bash
-python -m venv .venv
-# Mac:
-source .venv/bin/activate
-# Windows policy may need to be changed:
+---
+# Getting Started
+## Windows PowerShell
+```powershell
+# One-time: allow local scripts to run (needed to activate the venv)
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-# Windows: 
-.venv\Scripts\activate
-# Windows PowerShell:
-.venv\Scripts\activate.ps1
-pip install -r requirements.txt
-# or Mac
-python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+## Mac
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 ---
 
